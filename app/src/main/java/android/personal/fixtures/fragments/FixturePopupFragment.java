@@ -5,7 +5,6 @@ import android.content.res.Resources;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.personal.fixtures.EditFixtureActivity;
-import android.personal.fixtures.FixtureActivity;
 import android.personal.fixtures.R;
 import android.personal.fixtures.database.Database;
 import android.personal.fixtures.database.helpers.ClubsHelper;
@@ -16,7 +15,6 @@ import android.support.v4.app.DialogFragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.NumberPicker;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -158,7 +156,7 @@ public class FixturePopupFragment extends DialogFragment
                 // Set the goal scorers
                 final StringBuilder builder = new StringBuilder();
                 final Cursor goals = mDatabase.getColumnsForSelection(Goals.TABLE_NAME,
-                        new String[]{Goals.COL_NAME_PLAYER_ID, Goals.COL_NAME_PENALTY},
+                        new String[]{Goals.COL_NAME_PLAYER_ID, Goals.COL_NAME_IS_PENALTY},
                         Goals.COL_NAME_FIXTURE_ID + "=?", new String[]{String.valueOf(mFixtureId)},
                         null);
                 if (goals != null)

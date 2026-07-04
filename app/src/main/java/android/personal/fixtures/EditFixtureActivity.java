@@ -48,6 +48,7 @@ public class EditFixtureActivity extends AppCompatActivity
     private static final int REQUEST_SCORE = 2;
     private static final int REQUEST_GOAL_SCORERS = 3;
     private static final int REQUEST_SEASON = 4;
+    private static final int REQUEST_ET_GOAL_SCORERS = 5;
 
     private static final String EXTRA_GOALS_SCORED = "goals_scored";
     private static final String EXTRA_GOALS_CONCEDED = "goals_conceded";
@@ -64,6 +65,9 @@ public class EditFixtureActivity extends AppCompatActivity
     private Button mGoalScorersButton;
     private EditText mAttendanceInput;
     private Button mSeasonButton;
+    private Button mETScoreButton;
+    private Button mETGoalScorersButton;
+    private Button mPensScoreButton;
 
     private boolean mIsEditMode;
     private long mFixtureId;
@@ -126,7 +130,8 @@ public class EditFixtureActivity extends AppCompatActivity
             final FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
             final int[] score = TextUtils.isEmpty(mScoreButton.getText()) ? new int[]{0, 0} :
                     getScoreFromString(mScoreButton.getText().toString());
-            final EditScoreFragment scoreDialog = EditScoreFragment.newInstance(score[0], score[1]);
+            final EditScoreFragment scoreDialog = EditScoreFragment.newInstance(score[0], score[1],
+                    false, false);
             scoreDialog.setListener(EditFixtureActivity.this);
             scoreDialog.show(transaction, "score_dialog");
         }
@@ -137,10 +142,44 @@ public class EditFixtureActivity extends AppCompatActivity
         @Override
         public void onClick(final View view)
         {
+            boolean isExtraTime = view == mETGoalScorersButton;
             final Intent editGoals = new Intent(EditFixtureActivity.this,
                     EditGoalScorersActivity.class);
             editGoals.putExtra(EditGoalScorersActivity.EXTRA_FIXTURE_ID, mFixtureId);
-            startActivityForResult(editGoals, REQUEST_GOAL_SCORERS);
+            editGoals.putExtra(EditGoalScorersActivity.EXTRA_IS_EXTRA_TIME, isExtraTime ? 1 : 0);
+            startActivityForResult(editGoals, isExtraTime ? REQUEST_ET_GOAL_SCORERS : REQUEST_GOAL_SCORERS);
+        }
+    };
+
+    private final View.OnClickListener mETScoreButtonClickListener = new View.OnClickListener()
+    {
+        @Override
+        public void onClick(final View view)
+        {
+            final FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+            final int[] score = TextUtils.isEmpty(mETScoreButton.getText())
+                    ? new int[]{0, 0}
+                    : getScoreFromString(mETScoreButton.getText().toString());
+            final EditScoreFragment scoreDialog = EditScoreFragment.newInstance(score[0], score[1],
+                    true, false);
+            scoreDialog.setListener(EditFixtureActivity.this);
+            scoreDialog.show(transaction, "score_dialog");
+        }
+    };
+
+    private final View.OnClickListener mPenaltiesScoreButtonClickListener = new View.OnClickListener()
+    {
+        @Override
+        public void onClick(final View view)
+        {
+            final FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+            final int[] score = TextUtils.isEmpty(mPensScoreButton.getText())
+                    ? new int[]{0, 0}
+                    : getScoreFromString(mPensScoreButton.getText().toString());
+            final EditScoreFragment scoreDialog = EditScoreFragment.newInstance(score[0], score[1],
+                    false, true);
+            scoreDialog.setListener(EditFixtureActivity.this);
+            scoreDialog.show(transaction, "score_dialog");
         }
     };
 
@@ -181,6 +220,18 @@ public class EditFixtureActivity extends AppCompatActivity
         mGoalScorersButton.setOnClickListener(mScorersButtonClickListener);
 
         mAttendanceInput = findViewById(R.id.editFixtureAttendance);
+
+        // Extra time
+        mETScoreButton = findViewById(R.id.editFixtureETScore);
+        mETScoreButton.setOnClickListener(mETScoreButtonClickListener);
+        mETGoalScorersButton = findViewById(R.id.editFixtureETScorers);
+        mETGoalScorersButton.setOnClickListener(mScorersButtonClickListener);
+        findViewById(R.id.editFixtureETFrame).setVisibility(View.GONE);
+
+        // Penalties
+        mPensScoreButton = findViewById(R.id.editFixturePensScore);
+        mPensScoreButton.setOnClickListener(mPenaltiesScoreButtonClickListener);
+        findViewById(R.id.editFixturePensFrame).setVisibility(View.GONE);
 
         mIsEditMode = false;
 
@@ -224,31 +275,38 @@ public class EditFixtureActivity extends AppCompatActivity
                 mAttendanceInput.setText(
                         String.valueOf(fixture.getInt(Fixtures.COL_ID_ATTENDANCE)));
 
-                /* Extra time */
-                // Score
-                int homeETGoals = fixture.getInt(Fixtures.COL_ID_GOALS_SCORED_ET);
-                int awayETGoals = fixture.getInt(Fixtures.COL_ID_GOALS_CONCEDED_ET);
-                if (homeETGoals >= 0 || awayETGoals >= 0)
+                // If this fixture is not a league fixture, show extra time and penalties
+                String compShortName = fixture.getString(Fixtures.COL_ID_COMPETITION);
+                if (CompetitionsHelper.getIsLeague(mDatabase, compShortName))
                 {
-                    ((CheckBox)findViewById(R.id.editFixtureExtraTime)).setChecked(true);
-                    findViewById(R.id.editFixtureETFrame).setVisibility(View.VISIBLE);
-                    ((Button)findViewById(R.id.editFixtureETScore))
-                            .setText(getString(R.string.score_format, homeETGoals, awayETGoals));
-                    // Goal scorers
-                    ((Button)findViewById(R.id.editFixtureETScorers)).setText(getGoalScorers(true));
+                    findViewById(R.id.editFixtureExtraTime).setVisibility(View.GONE);
+                    findViewById(R.id.editFixturePenalties).setVisibility(View.GONE);
                 }
+                else
+                {
+                    /* Extra time */
+                    // Score
+                    int homeETGoals = fixture.getInt(Fixtures.COL_ID_GOALS_SCORED_ET);
+                    int awayETGoals = fixture.getInt(Fixtures.COL_ID_GOALS_CONCEDED_ET);
+                    if (homeETGoals >= 0 || awayETGoals >= 0) {
+                        ((CheckBox) findViewById(R.id.editFixtureExtraTime)).setChecked(true);
+                        findViewById(R.id.editFixtureETFrame).setVisibility(View.VISIBLE);
+                        mETScoreButton.setText(getString(R.string.score_format, homeETGoals, awayETGoals));
+                        // Goal scorers
+                        ((Button) findViewById(R.id.editFixtureETScorers)).setText(getGoalScorers(true));
+                    }
 
-                /* Penalties */
-                // Score
-                int homePensGoals = fixture.getInt(Fixtures.COL_ID_GOALS_SCORED_PENS);
-                int awayPensGoals = fixture.getInt(Fixtures.COL_ID_GOALS_CONCEDED_PENS);
-                if (homePensGoals >= 0 || awayPensGoals >= 0) {
-                    ((CheckBox)findViewById(R.id.editFixturePenalties)).setChecked(true);
-                    findViewById(R.id.editFixturePensFrame).setVisibility(View.VISIBLE);
-                    ((Button)findViewById(R.id.editFixturePensScore))
-                            .setText(getString(R.string.score_format, homePensGoals, awayPensGoals));
+                    /* Penalties */
+                    // Score
+                    int homePensGoals = fixture.getInt(Fixtures.COL_ID_GOALS_SCORED_PENS);
+                    int awayPensGoals = fixture.getInt(Fixtures.COL_ID_GOALS_CONCEDED_PENS);
+                    if (homePensGoals >= 0 || awayPensGoals >= 0) {
+                        ((CheckBox) findViewById(R.id.editFixturePenalties)).setChecked(true);
+                        findViewById(R.id.editFixturePensFrame).setVisibility(View.VISIBLE);
+                        ((Button) findViewById(R.id.editFixturePensScore))
+                                .setText(getString(R.string.score_format, homePensGoals, awayPensGoals));
+                    }
                 }
-
                 fixture.close();
             }
         }
@@ -287,7 +345,7 @@ public class EditFixtureActivity extends AppCompatActivity
                 AlertDialog.Builder builder = new AlertDialog.Builder(this);
                 builder.setTitle(R.string.are_you_sure)
                         .setMessage(R.string.edit_delete_fixture_query)
-                        .setPositiveButton(android.R.string.yes, (dialog, which) -> {
+                        .setPositiveButton(R.string.yes, (dialog, which) -> {
                             if (deleteFixture())
                             {
                                 Toast.makeText(getApplicationContext(),
@@ -339,8 +397,11 @@ public class EditFixtureActivity extends AppCompatActivity
             case REQUEST_COMPETITION:
                 if (id != -1)
                 {
-                    mCompetitionButton.setText(
-                            CompetitionsHelper.getShortNameFromId(mDatabase, id));
+                    String shortName = CompetitionsHelper.getShortNameFromId(mDatabase, id);
+                    mCompetitionButton.setText(shortName);
+                    boolean isLeague = CompetitionsHelper.getIsLeague(mDatabase, shortName);
+                    findViewById(R.id.editFixtureExtraTime)
+                            .setVisibility(isLeague ? View.INVISIBLE : View.VISIBLE);
                 }
                 break;
 
@@ -372,6 +433,13 @@ public class EditFixtureActivity extends AppCompatActivity
                 if (resultCode == RESULT_OK)
                 {
                     mGoalScorersButton.setText(data.getStringExtra(EXTRA_GOALS_SCORERS));
+                }
+                break;
+
+            case REQUEST_ET_GOAL_SCORERS:
+                if (resultCode == RESULT_OK)
+                {
+
                 }
                 break;
 
@@ -571,7 +639,7 @@ public class EditFixtureActivity extends AppCompatActivity
     private String getGoalScorers(boolean getETGoals)
     {
         final Cursor goals = mDatabase.getColumnsForSelection(Goals.TABLE_NAME,
-                new String[]{Goals.COL_NAME_PLAYER_ID, Goals.COL_NAME_PENALTY, Goals.COL_NAME_IS_ET_GOAL},
+                new String[]{Goals.COL_NAME_PLAYER_ID, Goals.COL_NAME_IS_PENALTY, Goals.COL_NAME_IS_ET_GOAL},
                 Goals.COL_NAME_FIXTURE_ID + "=?", new String[]{String.valueOf(mFixtureId)}, null);
         if (goals != null)
         {
@@ -615,7 +683,7 @@ public class EditFixtureActivity extends AppCompatActivity
             }
             else
             {
-                findViewById(R.id.editFixtureETFrame).setVisibility(View.INVISIBLE);
+                findViewById(R.id.editFixtureETFrame).setVisibility(View.GONE);
             }
         }
     }
@@ -630,15 +698,28 @@ public class EditFixtureActivity extends AppCompatActivity
             }
             else
             {
-                findViewById(R.id.editFixturePensFrame).setVisibility(View.INVISIBLE);
+                findViewById(R.id.editFixturePensFrame).setVisibility(View.GONE);
             }
         }
     }
 
     @Override
-    public void onOkClicked(final int cardiffScore, final int opponentScore)
+    public void onOkClicked(final int cardiffScore, final int opponentScore,
+                            final boolean isExtraTime, final  boolean isPenalties)
     {
-        updateScoreButtonText(cardiffScore, opponentScore);
+        if (isPenalties)
+        {
+            mPensScoreButton.setText(getString(R.string.score_format, cardiffScore, opponentScore));
+        }
+        else if (isExtraTime)
+        {
+            mETScoreButton.setText(getString(R.string.score_format, cardiffScore, opponentScore));
+        }
+        else
+        {
+            updateScoreButtonText(cardiffScore, opponentScore);
+        }
+
         getSupportFragmentManager().beginTransaction().remove(
                 getSupportFragmentManager().findFragmentByTag("score_dialog")).commit();
     }

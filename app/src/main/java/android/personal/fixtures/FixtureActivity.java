@@ -210,7 +210,7 @@ public class FixtureActivity extends AppCompatActivity
                 // Set the goal scorers
                 final StringBuilder builder = new StringBuilder();
                 final Cursor goals = mDatabase.getColumnsForSelection(Goals.TABLE_NAME,
-                        new String[]{Goals.COL_NAME_PLAYER_ID, Goals.COL_NAME_PENALTY},
+                        new String[]{Goals.COL_NAME_PLAYER_ID, Goals.COL_NAME_IS_PENALTY},
                         Goals.COL_NAME_FIXTURE_ID + "=?", new String[]{String.valueOf(mFixtureId)},
                         null);
                 if (goals != null)

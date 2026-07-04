@@ -28,6 +28,7 @@ public class EditGoalScorersActivity extends AppCompatActivity
     private static final int REQUEST_PLAYER = 0;
 
     static final String EXTRA_FIXTURE_ID = "fixture_id";
+    static final String EXTRA_IS_EXTRA_TIME = "is_extra_time";
 
     private static final int NAME_VIEW_ID = R.id.goalScorerName;
     private static final int PENALTY_VIEW_ID = R.id.goalScorerPenalty;
@@ -219,7 +220,7 @@ public class EditGoalScorersActivity extends AppCompatActivity
                         return null;
 
                     values.put(Goals.COL_NAME_PLAYER_ID, player.getInt(0));
-                    values.put(Goals.COL_NAME_PENALTY, penalty);
+                    values.put(Goals.COL_NAME_IS_PENALTY, penalty);
                     mDatabase.addRecord(Goals.TABLE_NAME, values);
 
                     scorers.append(playerName);

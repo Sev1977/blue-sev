@@ -239,7 +239,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/default_activity_horizontal_margin"
-        android:layout_marginTop="@dimen/default_activity_vertical_margin"
+        android:layout_marginVertical="@dimen/default_activity_vertical_margin"
         app:layout_constraintTop_toBottomOf="@id/editFixtureAttendance"
         android:text="Extra time"
         android:onClick="updateExtraTimeVisibility"/>
@@ -250,8 +250,7 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/default_activity_horizontal_margin"
         android:paddingVertical="@dimen/default_activity_vertical_margin"
-        app:layout_constraintTop_toBottomOf="@id/editFixtureExtraTime"
-        android:visibility="invisible">
+        app:layout_constraintTop_toBottomOf="@id/editFixtureExtraTime">
 
         <android.support.constraint.ConstraintLayout
             android:layout_width="match_parent"
@@ -303,6 +302,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/default_activity_horizontal_margin"
+        android:layout_marginVertical="@dimen/default_activity_vertical_margin"
         app:layout_constraintTop_toBottomOf="@id/editFixtureETFrame"
         android:text="Penalties"
         android:onClick="updatePenaltiesVisibility"/>
@@ -313,8 +313,7 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/default_activity_horizontal_margin"
         android:paddingVertical="@dimen/default_activity_vertical_margin"
-        app:layout_constraintTop_toBottomOf="@id/editFixturePenalties"
-        android:visibility="invisible">
+        app:layout_constraintTop_toBottomOf="@id/editFixturePenalties">
 
         <android.support.constraint.ConstraintLayout
             android:layout_width="match_parent"

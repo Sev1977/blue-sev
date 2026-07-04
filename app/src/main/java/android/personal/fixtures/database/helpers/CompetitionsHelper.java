@@ -19,7 +19,7 @@ public class CompetitionsHelper
         return numRowsDeleted > 0;
     }
 
-    public static boolean removeCompeitionWithName(final Database database, final String fullName)
+    public static boolean removeCompetitionWithName(final Database database, final String fullName)
     {
         final int numRowsDeleted = database.getWritableDatabase().delete(Competitions.TABLE_NAME,
                 Competitions.COL_NAME_FULL_NAME + "=?", new String[]{fullName});
@@ -67,10 +67,12 @@ public class CompetitionsHelper
     public static boolean getIsLeague(final Database database, final String shortName)
     {
         boolean isLeague = false;
-        final Cursor competition = (shortName == null) ? null : database.getColumnsForSelection(
-                Competitions.TABLE_NAME, new String[]{Competitions.COL_NAME_IS_LEAGUE},
+        final Cursor competition = (shortName == null)
+                ? null
+                : database.getColumnsForSelection(Competitions.TABLE_NAME,
+                    new String[]{Competitions.COL_NAME_IS_LEAGUE},
                 Competitions.COL_NAME_SHORT_NAME + "=?", new String[]{shortName},
-                Competitions.DEFAULT_SORT_ORDER);
+                    Competitions.DEFAULT_SORT_ORDER);
         if (competition != null)
         {
             if (competition.getCount() == 1)
