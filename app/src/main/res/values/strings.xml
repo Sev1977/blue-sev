@@ -79,12 +79,16 @@
     <string name="edit_score_opponent_goals">Opponent:</string>
     <string name="edit_comp_is_league">This is a league</string>
     <string name="edit_changes_saved">Changes saved</string>
-    <string name="edit_player_deleted">Player deleted</string>
-    <string name="edit_season_deleted">Season deleted</string>
-    <string name="edit_fixture_deleted">Fixture deleted</string>
     <string name="edit_delete_player_query">Are you sure you want to delete this player?</string>
     <string name="edit_delete_fixture_query">Are you sure you want to delete this fixture?</string>
     <string name="edit_delete_season_query">Are you sure you want to delete this season?</string>
+    <string name="edit_delete_club_query">Are you sure you want to delete this club?</string>
+    <string name="edit_delete_competition_query">Are you sure you want to delete this competition?</string>
+    <string name="edit_player_deleted">Player deleted</string>
+    <string name="edit_season_deleted">Season deleted</string>
+    <string name="edit_fixture_deleted">Fixture deleted</string>
+    <string name="edit_club_deleted">Club deleted</string>
+    <string name="edit_competition_deleted">Competition deleted</string>
 
     <!-- Chooser titles -->
     <string name="competition_chooser_title">Choose competition</string>

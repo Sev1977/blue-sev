@@ -12,6 +12,7 @@ import android.personal.fixtures.database.helpers.PlayersHelper;
 import android.personal.fixtures.database.tables.Fixtures;
 import android.personal.fixtures.database.tables.Goals;
 import android.support.v4.app.DialogFragment;
+import android.support.v7.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -91,17 +92,26 @@ public class FixturePopupFragment extends DialogFragment
             getFragmentManager().beginTransaction().remove(this).commit();
         });
         layout.findViewById(R.id.deleteButton).setOnClickListener(v -> {
-            if (deleteFixture())
-            {
-                Toast.makeText(getActivity().getApplicationContext(),
-                        R.string.edit_fixture_deleted, Toast.LENGTH_SHORT).show();
-                getFragmentManager().beginTransaction().remove(this).commit();
-            }
-            else
-            {
-                Toast.makeText(getActivity().getApplicationContext(), "Can't delete a past result",
-                        Toast.LENGTH_SHORT).show();
-            }
+            AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+            builder.setTitle(R.string.are_you_sure)
+                    .setMessage(R.string.edit_delete_fixture_query)
+                    .setPositiveButton(R.string.yes, (dialog, which) -> {
+                        if (deleteFixture())
+                        {
+                            Toast.makeText(getActivity().getApplicationContext(),
+                                    R.string.edit_fixture_deleted, Toast.LENGTH_SHORT).show();
+                            getFragmentManager().beginTransaction().remove(this).commit();
+                        }
+                        else
+                        {
+                            Toast.makeText(getActivity().getApplicationContext(), "Can't delete a past result",
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, (dialog, which) -> {
+                    })
+                    .create()
+                    .show();
         });
 
         if (mFixture != null)

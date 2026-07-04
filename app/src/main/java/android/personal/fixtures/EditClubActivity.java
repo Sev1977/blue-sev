@@ -7,6 +7,7 @@ import android.personal.fixtures.database.Database;
 import android.personal.fixtures.database.helpers.FixturesHelper;
 import android.personal.fixtures.database.tables.Clubs;
 import android.support.v7.app.ActionBar;
+import android.support.v7.app.AlertDialog;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.Toolbar;
 import android.text.TextUtils;
@@ -15,6 +16,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.widget.EditText;
 import android.widget.Switch;
+import android.widget.Toast;
 
 public class EditClubActivity extends AppCompatActivity
 {
@@ -109,12 +111,24 @@ public class EditClubActivity extends AppCompatActivity
                 break;
 
             case R.id.edit_action_delete:
-                if (deleteClub())
-                {
-                    setResult(RESULT_OK);
-                    finish();
-                }
+            {
+                AlertDialog.Builder builder = new AlertDialog.Builder(this);
+                builder.setTitle(R.string.are_you_sure)
+                        .setMessage(R.string.edit_delete_club_query)
+                        .setPositiveButton(R.string.yes, (dialog, which) -> {
+                            if (deleteClub()) {
+                                Toast.makeText(getApplicationContext(),
+                                        R.string.edit_season_deleted, Toast.LENGTH_SHORT).show();
+                                setResult(RESULT_OK);
+                                finish();
+                            }
+                        })
+                        .setNegativeButton(android.R.string.cancel, (dialog, which) -> {
+                        })
+                        .create()
+                        .show();
                 break;
+            }
 
             case android.R.id.home:
                 finish();
