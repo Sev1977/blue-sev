@@ -185,7 +185,7 @@ public class MainActivity extends AppCompatActivity
             case REQUEST_CHOOSE_EXPORT_DIRECTORY:
                 if (resultCode == RESULT_OK)
                 {
-                    new DataExporter(this, data.getData().getPath()).execute();
+                    new DataExporter(this, data.getData()).execute();
                 }
                 break;
 

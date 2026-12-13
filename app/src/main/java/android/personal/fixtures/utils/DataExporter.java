@@ -9,141 +9,75 @@ package android.personal.fixtures.utils;
 import android.app.Activity;
 import android.app.ProgressDialog;
 import android.database.Cursor;
+import android.net.Uri;
 import android.os.AsyncTask;
 import android.personal.fixtures.database.Database;
+import android.support.v4.provider.DocumentFile;
+import android.util.Base64;
 import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.charset.StandardCharsets;
 
-public class DataExporter extends AsyncTask<Void, Void, Void>
-{
+public class DataExporter extends AsyncTask<Void, Void, Void> {
     private final String TAG = DataExporter.class.getSimpleName();
 
     private final WeakReference<Activity> mActivityWeakReference;
     private final Database mDatabase;
-    private final String mDirectoryName;
+    private final Uri mChosenUri;
     private ProgressDialog mProgressDialog;
     private long mShowTime;
 
-    public DataExporter(final Activity callingActivity, String dirName)
-    {
+    public DataExporter(final Activity callingActivity, Uri uri) {
         mActivityWeakReference = new WeakReference<>(callingActivity);
         mDatabase = Database.getInstance(callingActivity.getApplicationContext());
-        mDirectoryName = dirName;
+        mChosenUri = uri;
     }
 
     @Override
-    protected void onPreExecute()
-    {
+    protected void onPreExecute() {
         super.onPreExecute();
         showProgressDialog();
     }
 
     @Override
-    protected Void doInBackground(final Void... voids)
-    {
-        if (true)
-        {
-            File folder = mActivityWeakReference.get().getFilesDir();
-            if (folder.exists())
-            {
-                File[] files = folder.listFiles();
-                for (File file : files)
-                {
-                    Log.v(TAG, "File: " + file.getName());
-                }
+    protected Void doInBackground(final Void... voids) {
+        for (String tableName : Database.ALL_TABLE_NAMES) {
+            // Create the JSON from the Cursor for this table.
+            Cursor records = mDatabase.getAllRecords(tableName, "");
+            String json = cursorToJson(records);
+
+            // Create a JSON file and write the strings to it.
+            String fileName =
+                    "Efstat-export-" + tableName + "-" + (System.currentTimeMillis() / 1000) + ".json";
+            DocumentFile file = createFileInDirectory(fileName);
+            if (file != null) {
+                writeTextToFile(file.getUri(), json);
+            } else {
+                Log.e(TAG, "File: " + fileName + " failed");
             }
-        } else
-        {
-            // Go through each table and convert the contents to CSV strings.
-            List<String> tableContents = new ArrayList<>();
-            for (String tableName : Database.ALL_TABLE_NAMES)
-            {
-                Cursor records = mDatabase.getAllRecords(tableName, "");
-                if (records.moveToFirst())
-                {
-                    JSONArray jsonArray = new JSONArray();
-                    while (!records.isAfterLast())
-                    {
-                        for (int i = 0; i < records.getColumnCount(); i++)
-                        {
-                            JSONObject row = new JSONObject();
-                            try
-                            {
-                                row.put("column name", records.getColumnName(i));
-                                switch (records.getType(i))
-                                {
-                                    case android.database.Cursor.FIELD_TYPE_INTEGER:
-                                        row.put(records.getColumnName(i), records.getInt(i));
-                                        break;
 
-                                    case android.database.Cursor.FIELD_TYPE_STRING:
-                                        row.put(records.getColumnName(i), records.getString(i));
-                                        break;
-
-                                    default:
-                                        break;
-                                }
-                            }
-                            catch (JSONException ex)
-                            {
-                                throw new RuntimeException(ex);
-                            }
-                            jsonArray.put(row);
-                        }
-
-                        records.moveToNext();
-                    }
-
-                    // Create a CSV file and write the strings to it
-                    try
-                    {
-                        String fileName = "Efstat-export-" + tableName + "-" + (System.currentTimeMillis() / 1000) + ".json";
-                        File file = new File(mDirectoryName, fileName);
-                        if (file.createNewFile())
-                        {
-                            FileWriter writer = new FileWriter(file);
-                            writer.write(jsonArray.toString(4));
-                            writer.close();
-                            Log.v(TAG, "File: " + fileName + " written");
-                        }
-                        else
-                        {
-                            Log.e(TAG, "File: " + fileName + " failed");
-                        }
-                    }
-                    catch (JSONException jsonException)
-                    {
-                        Log.e(TAG, "JSON exception: " + jsonException.getMessage());
-                    }
-                    catch (IOException exception)
-                    {
-                        Log.e(TAG, "IO exception: " + exception.getMessage());
-                    }
-                }
+            // Check the file exists
+            if (file != null && file.exists()) {
+                Log.v(TAG, "File: " + file.getName() + " created");
             }
         }
         return null;
     }
 
     @Override
-    protected void onPostExecute(final Void param)
-    {
+    protected void onPostExecute(final Void param) {
         super.onPostExecute(param);
         hideProgressDialog();
     }
 
-    private void showProgressDialog()
-    {
+    private void showProgressDialog() {
         mShowTime = System.currentTimeMillis();
         mProgressDialog = new ProgressDialog(mActivityWeakReference.get());
         mProgressDialog.setIndeterminate(true);
@@ -151,15 +85,81 @@ public class DataExporter extends AsyncTask<Void, Void, Void>
         mProgressDialog.show();
     }
 
-    private void hideProgressDialog()
-    {
-        if (mProgressDialog != null)
-        {
-            while (System.currentTimeMillis() < (mShowTime + 1000))
-            {
+    private void hideProgressDialog() {
+        if (mProgressDialog != null) {
+            while (System.currentTimeMillis() < (mShowTime + 1000)) {
             }
             mProgressDialog.dismiss();
             mProgressDialog = null;
+        }
+    }
+
+    public static String cursorToJson(Cursor cursor) {
+        JSONArray jsonArray = new JSONArray();
+
+        try {
+            if (cursor != null && cursor.moveToFirst()) {
+                do {
+                    JSONObject jsonObject = new JSONObject();
+
+                    for (int i = 0; i < cursor.getColumnCount(); i++) {
+                        String columnName = cursor.getColumnName(i);
+
+                        switch (cursor.getType(i)) {
+                            case Cursor.FIELD_TYPE_NULL:
+                                jsonObject.put(columnName, JSONObject.NULL);
+                                break;
+
+                            case Cursor.FIELD_TYPE_INTEGER:
+                                jsonObject.put(columnName, cursor.getLong(i));
+                                break;
+
+                            case Cursor.FIELD_TYPE_FLOAT:
+                                jsonObject.put(columnName, cursor.getDouble(i));
+                                break;
+
+                            case Cursor.FIELD_TYPE_STRING:
+                                jsonObject.put(columnName, cursor.getString(i));
+                                break;
+
+                            case Cursor.FIELD_TYPE_BLOB:
+                                jsonObject.put(columnName,
+                                        Base64.encodeToString(cursor.getBlob(i), Base64.NO_WRAP));
+                                break;
+                        }
+                    }
+
+                    jsonArray.put(jsonObject);
+                } while (cursor.moveToNext());
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+
+        return jsonArray.toString();
+    }
+
+    private DocumentFile createFileInDirectory(String fileName) {
+        DocumentFile directory =
+                DocumentFile.fromTreeUri(mActivityWeakReference.get(), mChosenUri);
+
+        if (directory == null) {
+            return null;
+        }
+
+        return directory.createFile("application/json", fileName);
+    }
+
+    private void writeTextToFile(Uri fileUri, String text) {
+        try (OutputStream os =
+                     mActivityWeakReference.get().getContentResolver().openOutputStream(fileUri)) {
+
+            if (os != null) {
+                os.write(text.getBytes(StandardCharsets.UTF_8));
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 }
