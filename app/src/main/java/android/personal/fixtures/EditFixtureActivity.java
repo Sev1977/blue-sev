@@ -250,7 +250,7 @@ public class EditFixtureActivity extends AppCompatActivity
                 // Get the season name
                 mSeasonId = fixture.getLong(Fixtures.COL_ID_SEASON_ID);
                 // Get the date
-                final int unixTimestamp = fixture.getInt(Fixtures.COL_ID_DATE);
+                final int unixTimestamp = fixture.getInt(Fixtures.COL_ID_TIMESTAMP);
                 calendar.setTimeInMillis(TimeUnit.SECONDS.toMillis(unixTimestamp));
                 // Get the competition name
                 mCompetitionButton.setText(fixture.getString(Fixtures.COL_ID_COMPETITION));
@@ -465,7 +465,7 @@ public class EditFixtureActivity extends AppCompatActivity
         final CharSequence attendance = mAttendanceInput.getText();
 
         final ContentValues values = new ContentValues();
-        values.put(Fixtures.COL_NAME_DATE, TimeUnit.MILLISECONDS.toSeconds(dateTime));
+        values.put(Fixtures.COL_NAME_TIMESTAMP, TimeUnit.MILLISECONDS.toSeconds(dateTime));
         values.put(Fixtures.COL_NAME_COMPETITION, mCompetitionButton.getText().toString());
         values.put(Fixtures.COL_NAME_VENUE, venue);
         values.put(Fixtures.COL_NAME_OPPOSITION, mOpponentButton.getText().toString());

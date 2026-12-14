@@ -152,7 +152,7 @@ public class StatsUpdate implements Runnable
         /* Get all results to date */
         final Calendar now = Calendar.getInstance(Locale.UK);
         final Cursor results = mDatabase.getSelection(Fixtures.TABLE_NAME,
-                Fixtures.COL_NAME_DATE + "<?", new String[]{
+                Fixtures.COL_NAME_TIMESTAMP + "<?", new String[]{
                         String.valueOf(TimeUnit.MILLISECONDS.toSeconds(now.getTimeInMillis()))},
                 Fixtures.DEFAULT_SORT_ORDER);
         if (results != null)

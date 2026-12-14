@@ -165,7 +165,7 @@ public class FixtureActivity extends AppCompatActivity
         if (mCurrentFixture != null)
         {
             // Set the date
-            final int unixTimestamp = mCurrentFixture.getInt(Fixtures.COL_ID_DATE);
+            final int unixTimestamp = mCurrentFixture.getInt(Fixtures.COL_ID_TIMESTAMP);
             final Calendar calendar = Calendar.getInstance();
             final long now = calendar.getTimeInMillis(); // store the time now for later use.
             calendar.setTimeInMillis(TimeUnit.SECONDS.toMillis(unixTimestamp));

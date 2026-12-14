@@ -33,8 +33,10 @@ public class Database extends SQLiteOpenHelper
      * Version 7: 5-Aug-2025, added Goals.PlayerID
      * Version 8: 6-Aug-2025, added Fixtures ET goals and Pens
      * Version 9: 16-Aug-2025, added Goals 'is extra time goal'
+     * Version 10: 14-Dec-2026, corrected the date column in the Fixtures table which was actually
+     *  called 'name'.
      */
-    private static final int DATABASE_VERSION = 9;
+    private static final int DATABASE_VERSION = 10;
 
     private static final String DATABASE_NAME = "fixtures_db";
 

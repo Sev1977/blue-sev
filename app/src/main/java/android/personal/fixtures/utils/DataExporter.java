@@ -12,6 +12,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.personal.fixtures.database.Database;
+import android.personal.fixtures.database.tables.Fixtures;
 import android.support.v4.provider.DocumentFile;
 import android.util.Base64;
 import android.util.Log;
@@ -51,7 +52,7 @@ public class DataExporter extends AsyncTask<Void, Void, Void> {
         for (String tableName : Database.ALL_TABLE_NAMES) {
             // Create the JSON from the Cursor for this table.
             Cursor records = mDatabase.getAllRecords(tableName, "");
-            String json = cursorToJson(records);
+            String json = cursorToJson(tableName, records);
 
             // Create a JSON file and write the strings to it.
             String fileName =
@@ -94,9 +95,8 @@ public class DataExporter extends AsyncTask<Void, Void, Void> {
         }
     }
 
-    public static String cursorToJson(Cursor cursor) {
+    private static String cursorToJson(final String tableName, Cursor cursor) {
         JSONArray jsonArray = new JSONArray();
-
         try {
             if (cursor != null && cursor.moveToFirst()) {
                 do {
@@ -104,6 +104,12 @@ public class DataExporter extends AsyncTask<Void, Void, Void> {
 
                     for (int i = 0; i < cursor.getColumnCount(); i++) {
                         String columnName = cursor.getColumnName(i);
+
+                        // Replace 'name' for 'timestamp' in the Fixtures table.
+                        if (tableName.equals(Fixtures.TABLE_NAME)
+                                && columnName.equals(Fixtures.COL_NAME_DATE)) {
+                            columnName = Fixtures.COL_NAME_TIMESTAMP;
+                        }
 
                         switch (cursor.getType(i)) {
                             case Cursor.FIELD_TYPE_NULL:

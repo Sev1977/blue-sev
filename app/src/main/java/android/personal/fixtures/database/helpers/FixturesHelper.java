@@ -21,8 +21,8 @@ public class FixturesHelper
 
     private static final String[] GOALS_FOR_CONCEDED =
             new String[]{Fixtures.COL_NAME_GOALS_SCORED, Fixtures.COL_NAME_GOALS_CONCEDED};
-    private static final String RESULTS_WHERE = Fixtures.COL_NAME_DATE + "<?";
-    private static final String FIXTURES_WHERE = Fixtures.COL_NAME_DATE + ">=?";
+    private static final String RESULTS_WHERE = Fixtures.COL_NAME_TIMESTAMP + "<?";
+    private static final String FIXTURES_WHERE = Fixtures.COL_NAME_TIMESTAMP + ">=?";
 
     public static Cursor getAllResults(final Database database, final Context appContext)
     {
@@ -54,7 +54,7 @@ public class FixturesHelper
         final long now = System.currentTimeMillis();
         final long nowInSeconds = TimeUnit.MILLISECONDS.toSeconds(now);
         final Cursor leagueResults = database.getSelection(Fixtures.TABLE_NAME,
-                Fixtures.COL_NAME_DATE + "<? AND " + Fixtures.COL_NAME_COMPETITION + "=? AND " +
+                Fixtures.COL_NAME_TIMESTAMP + "<? AND " + Fixtures.COL_NAME_COMPETITION + "=? AND " +
                         Fixtures.COL_NAME_SEASON_ID + "=?",
                 new String[]{String.valueOf(nowInSeconds), shortLeagueName,
                         String.valueOf(seasonId)}, sorting);
@@ -100,7 +100,7 @@ public class FixturesHelper
         final long now = System.currentTimeMillis();
         final long nowInSeconds = TimeUnit.MILLISECONDS.toSeconds(now);
         final Cursor leagueFixtures = database.getSelection(Fixtures.TABLE_NAME,
-                Fixtures.COL_NAME_DATE + ">? AND " + Fixtures.COL_NAME_COMPETITION + "=? AND " +
+                Fixtures.COL_NAME_TIMESTAMP + ">? AND " + Fixtures.COL_NAME_COMPETITION + "=? AND " +
                         Fixtures.COL_NAME_SEASON_ID + "=?",
                 new String[]{String.valueOf(nowInSeconds), shortLeagueName,
                         String.valueOf(seasonId)}, Fixtures.DEFAULT_SORT_ORDER);
@@ -144,7 +144,7 @@ public class FixturesHelper
         }
         final Cursor cursor = database.getReadableDatabase().query(Fixtures.TABLE_NAME,
                 GOALS_FOR_CONCEDED, whereClause, whereArgs, null, null,
-                Fixtures.COL_NAME_DATE + " DESC LIMIT 6");
+                Fixtures.COL_NAME_TIMESTAMP + " DESC LIMIT 6");
         if (cursor != null)
         {
             if (cursor.moveToFirst())

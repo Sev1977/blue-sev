@@ -10,7 +10,6 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.text.SimpleDateFormat;
@@ -58,7 +57,7 @@ public class FixtureRecyclerViewAdapter
 
         holder.mFixtureId = mFixtures.getLong(0);
 
-        final int dateTime = mFixtures.getInt(Fixtures.COL_ID_DATE);
+        final int dateTime = mFixtures.getInt(Fixtures.COL_ID_TIMESTAMP);
         holder.mDateTimeView.setText(
                 mDateFormat.format(new Date(TimeUnit.SECONDS.toMillis(dateTime))));
         holder.mCompetitionView.setText(mFixtures.getString(Fixtures.COL_ID_COMPETITION));

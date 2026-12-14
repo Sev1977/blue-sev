@@ -117,7 +117,7 @@ public class FixturePopupFragment extends DialogFragment
         if (mFixture != null)
         {
             // Set the date
-            mFixtureTimestamp = mFixture.getInt(Fixtures.COL_ID_DATE);
+            mFixtureTimestamp = mFixture.getInt(Fixtures.COL_ID_TIMESTAMP);
             final Calendar calendar = Calendar.getInstance();
             final long now = calendar.getTimeInMillis(); // store the time now for later use.
             calendar.setTimeInMillis(TimeUnit.SECONDS.toMillis(mFixtureTimestamp));

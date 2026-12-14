@@ -58,7 +58,7 @@ public class ResultRecyclerViewAdapter
 
         holder.mFixtureId = mResults.getLong(0);
 
-        final int dateTime = mResults.getInt(Fixtures.COL_ID_DATE);
+        final int dateTime = mResults.getInt(Fixtures.COL_ID_TIMESTAMP);
         holder.mDateTimeView.setText(
                 mDateFormat.format(new Date(TimeUnit.SECONDS.toMillis(dateTime))));
         holder.mCompetitionView.setText(mResults.getString(Fixtures.COL_ID_COMPETITION));

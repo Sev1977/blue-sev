@@ -11,6 +11,7 @@ public class Fixtures
     public static final String TABLE_NAME = "fixtures";
 
     public static final String COL_NAME_DATE = "name";
+    public static final String COL_NAME_TIMESTAMP = "timestamp";
     /** Short name of the competition */
     public static final String COL_NAME_COMPETITION = "competition";
     /** "Home" or "Away" */
@@ -26,10 +27,10 @@ public class Fixtures
     public static final String COL_NAME_ATTENDANCE = "attendance";
     public static final String COL_NAME_SEASON_ID = "season_id";
 
-    public static final String DEFAULT_SORT_ORDER = COL_NAME_DATE + " ASC";
-    public static final String RESULTS_SORT_ORDER = COL_NAME_DATE + " DESC";
+    public static final String DEFAULT_SORT_ORDER = COL_NAME_TIMESTAMP + " ASC";
+    public static final String RESULTS_SORT_ORDER = COL_NAME_TIMESTAMP + " DESC";
 
-    public static final int COL_ID_DATE = 1;
+    public static final int COL_ID_TIMESTAMP = 1;
     public static final int COL_ID_COMPETITION = 2;
     public static final int COL_ID_VENUE = 3;
     public static final int COL_ID_OPPOSITION = 4;
@@ -46,7 +47,7 @@ public class Fixtures
     {
         final String createTable = "CREATE TABLE " + TABLE_NAME + "(" +
                 BaseColumns._ID + " INTEGER PRIMARY KEY, " +
-                COL_NAME_DATE + " INTEGER NOT NULL, " +
+                COL_NAME_TIMESTAMP + " INTEGER NOT NULL, " +
                 COL_NAME_COMPETITION + " TEXT, " +
                 COL_NAME_VENUE + " TEXT, " +
                 COL_NAME_OPPOSITION + " TEXT NOT NULL, " +

@@ -192,7 +192,9 @@ public class MainActivity extends AppCompatActivity
             case REQUEST_CHOOSE_IMPORT_DIRECTORY:
                 if (resultCode == RESULT_OK)
                 {
-                    new DataImporter(this, data.getData().getPath()).execute();
+                    Database database = Database.getInstance(this);
+                    DataImporter importer = new DataImporter();
+                    importer.importFile(this, database.getWritableDatabase(), data.getData());
                 }
                 break;
 
@@ -304,8 +306,9 @@ public class MainActivity extends AppCompatActivity
     public void importData()
     {
         Log.v(TAG, "import");
-        // Choose a directory using the system's file picker.
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/json");
         startActivityForResult(intent, REQUEST_CHOOSE_IMPORT_DIRECTORY);
     }
 }
